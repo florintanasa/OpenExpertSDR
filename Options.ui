@@ -637,7 +637,6 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
       </item>
      </widget>
      <zorder>LwOptions</zorder>
-     <zorder>SwMain</zorder>
     </widget>
    </item>
    <item>
