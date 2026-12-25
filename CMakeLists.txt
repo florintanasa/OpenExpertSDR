@@ -103,3 +103,7 @@ target_link_libraries(expertsdr Qt5::Widgets Qt5::OpenGL GLU GL udev portaudio)
 
 # Install the executable
 install(TARGETS expertsdr DESTINATION bin)
+
+# Dummy ExtIO plugin for SoundCard / WAV IQ playback
+add_library(extio_soundcard SHARED extio_soundcard.cpp)
+install(TARGETS extio_soundcard LIBRARY DESTINATION lib)
