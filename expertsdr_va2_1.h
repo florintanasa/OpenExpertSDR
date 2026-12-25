@@ -120,6 +120,7 @@ private:
     void readSettings();
     void closeEvent(QCloseEvent *event);
     void resizeEvent(QResizeEvent *event);
+    bool eventFilter(QObject *obj, QEvent *event);
     void showEvent(QShowEvent *event);
     void timerEvent(QTimerEvent *);
     void keyPressEvent(QKeyEvent *event);

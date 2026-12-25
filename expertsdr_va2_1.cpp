@@ -1,3 +1,4 @@
+#include <QWindow>
 #include "expertsdr_va2_1.h"
 #include "ui_expertsdr_va2_1.h"
 
@@ -944,6 +945,7 @@ ExpertSDR_vA2_1::ExpertSDR_vA2_1(QWidget *parent) :
     pBandBut = new QButtonGroup;
     pFiltBut = new QButtonGroup;
     setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+    qApp->installEventFilter(this);
     pEqBut = new QButtonGroup;
     pMenuPreamp = new QMenu;
     pAgPreamp = new QActionGroup(this);
@@ -1609,6 +1611,95 @@ void ExpertSDR_vA2_1::resizeEvent(QResizeEvent *event)
     Splitter->resize(ui->WdgMainGraph->size());
     ui->wdgSmeter->resize(ui->widget_16->size());
     pSmeter->resize(ui->wdgSmeter->size());
+}
+
+bool ExpertSDR_vA2_1::eventFilter(QObject *obj, QEvent *event)
+{
+    static bool s_dragging = false;
+    static QPoint s_dragOffset;
+    static Qt::Edges s_resizeEdges;
+    static QRect s_startGeom;
+    static QPoint s_startGlobal;
+
+    if (event->type() == QEvent::MouseButtonRelease) {
+        QMouseEvent *me = static_cast<QMouseEvent *>(event);
+        if (me->button() == Qt::LeftButton && (s_dragging || s_resizeEdges != 0)) {
+            s_dragging = false;
+            s_resizeEdges = Qt::Edges();
+            unsetCursor();
+            return true;
+        }
+    }
+
+    if (event->type() == QEvent::MouseMove || event->type() == QEvent::MouseButtonPress) {
+        QWidget *w = qobject_cast<QWidget *>(obj);
+        if (w && (w == this || this->isAncestorOf(w)) && !isMaximized() && !isFullScreen()) {
+            QMouseEvent *me = static_cast<QMouseEvent *>(event);
+
+            if (event->type() == QEvent::MouseMove && (me->buttons() & Qt::LeftButton)) {
+                if (s_dragging) {
+                    move(me->globalPos() - s_dragOffset);
+                    return true;
+                }
+                if (s_resizeEdges != 0) {
+                    QPoint delta = me->globalPos() - s_startGlobal;
+                    QRect g = s_startGeom;
+                    int minW = qMax(minimumWidth(), 640);
+                    int minH = qMax(minimumHeight(), 400);
+
+                    if (s_resizeEdges & Qt::LeftEdge) {
+                        int newLeft = qMin(g.right() - minW + 1, g.left() + delta.x());
+                        g.setLeft(newLeft);
+                    }
+                    if (s_resizeEdges & Qt::RightEdge) {
+                        g.setRight(qMax(g.left() + minW - 1, g.right() + delta.x()));
+                    }
+                    if (s_resizeEdges & Qt::TopEdge) {
+                        int newTop = qMin(g.bottom() - minH + 1, g.top() + delta.y());
+                        g.setTop(newTop);
+                    }
+                    if (s_resizeEdges & Qt::BottomEdge) {
+                        g.setBottom(qMax(g.top() + minH - 1, g.bottom() + delta.y()));
+                    }
+                    setGeometry(g);
+                    return true;
+                }
+            }
+
+            QPoint pos = mapFromGlobal(me->globalPos());
+            const int m = 7;
+            Qt::Edges edges;
+            if (pos.x() <= m) edges |= Qt::LeftEdge;
+            if (pos.x() >= width() - m) edges |= Qt::RightEdge;
+            if (pos.y() <= m) edges |= Qt::TopEdge;
+            if (pos.y() >= height() - m) edges |= Qt::BottomEdge;
+
+            if (event->type() == QEvent::MouseMove && !(me->buttons() & Qt::LeftButton)) {
+                if ((edges == (Qt::LeftEdge | Qt::TopEdge)) || (edges == (Qt::RightEdge | Qt::BottomEdge)))
+                    setCursor(Qt::SizeFDiagCursor);
+                else if ((edges == (Qt::RightEdge | Qt::TopEdge)) || (edges == (Qt::LeftEdge | Qt::BottomEdge)))
+                    setCursor(Qt::SizeBDiagCursor);
+                else if (edges & (Qt::LeftEdge | Qt::RightEdge))
+                    setCursor(Qt::SizeHorCursor);
+                else if (edges & (Qt::TopEdge | Qt::BottomEdge))
+                    setCursor(Qt::SizeVerCursor);
+                else
+                    unsetCursor();
+            } else if (event->type() == QEvent::MouseButtonPress && me->button() == Qt::LeftButton) {
+                if (edges != 0) {
+                    s_resizeEdges = edges;
+                    s_startGeom = frameGeometry();
+                    s_startGlobal = me->globalPos();
+                    return true;
+                } else if (pos.y() <= 30 && !qobject_cast<QAbstractButton *>(w)) {
+                    s_dragging = true;
+                    s_dragOffset = me->globalPos() - frameGeometry().topLeft();
+                    return true;
+                }
+            }
+        }
+    }
+    return QWidget::eventFilter(obj, event);
 }
 
 void ExpertSDR_vA2_1::showEvent(QShowEvent *event)
