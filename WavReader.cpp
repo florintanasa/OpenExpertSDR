@@ -448,7 +448,7 @@ quint32 WavReader::tuningFreq()
 
 QTime WavReader::currentTime()
 {
-	QTime time;
+	QTime time(0, 0, 0);
 	return time.addSecs(pos() / (qreal)wavHeader.samplesPerSec);
 }
 

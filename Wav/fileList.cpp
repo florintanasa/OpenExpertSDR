@@ -101,8 +101,9 @@ void fileList::readSettings(QSettings *pSet)
 
 void fileList::timerEvent(QTimerEvent *event)
 {
-	ui.teIqTime->setTime(pIqReader->currentTime());
-	ui.slIqTrack->setValue(pIqReader->currentTime().second());
+	QTime cur = pIqReader->currentTime();
+	ui.teIqTime->setTime(cur);
+	ui.slIqTrack->setValue(QTime(0, 0, 0).secsTo(cur));
 }
 
 void fileList::addFile(QFileInfo &fileName)
