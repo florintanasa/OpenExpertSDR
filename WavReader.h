@@ -33,33 +33,34 @@
 
 #include <qglobal.h>
 
+#pragma pack(push, 1)
 typedef struct
 {
-	unsigned short wYear;
-	unsigned short wMonth;
-	unsigned short wDayOfWeek;
-	unsigned short wDay;
-	unsigned short wHour;
-	unsigned short wMinute;
-	unsigned short wSecond;
-	unsigned short wMilliseconds;
+	quint16 wYear;
+	quint16 wMonth;
+	quint16 wDayOfWeek;
+	quint16 wDay;
+	quint16 wHour;
+	quint16 wMinute;
+	quint16 wSecond;
+	quint16 wMilliseconds;
 } SYS_TIME;
 
 typedef struct
 {
-	char           riff[4];
-	unsigned long  chunkSize;
-	char           wave[4];
-	char           fmt[4];
-	unsigned long  subchunk1Size;
-	unsigned short audioFormat;
-	unsigned short channels;
-	unsigned long  samplesPerSec;
-	unsigned long  bytesPerSec;
-	unsigned short blockAlign;
-	unsigned short bitsPerSample;
-	char           subchunk2ID[4];
-	unsigned long  subchunk2Size;
+	char    riff[4];
+	quint32 chunkSize;
+	char    wave[4];
+	char    fmt[4];
+	quint32 subchunk1Size;
+	quint16 audioFormat;
+	quint16 channels;
+	quint32 samplesPerSec;
+	quint32 bytesPerSec;
+	quint16 blockAlign;
+	quint16 bitsPerSample;
+	char    subchunk2ID[4];
+	quint32 subchunk2Size;
 }WAVHEADER;
 
 typedef	struct{
@@ -115,16 +116,17 @@ typedef	struct{
 
 typedef struct
 {
-	long nCenterFrequencyHz;
-	long samplingRateIdx;
-	long timeStart;
-	unsigned short wAttenId;
-	char bAdcPresel;
-	char bAdcPreamp;
-	char bAdcDither;
-	char bSpare;
-	char rsrvd[16];
- }PERSEUSE;
+	qint32  nCenterFrequencyHz;
+	qint32  samplingRateIdx;
+	qint32  timeStart;
+	quint16 wAttenId;
+	char    bAdcPresel;
+	char    bAdcPreamp;
+	char    bAdcDither;
+	char    bSpare;
+	char    rsrvd[16];
+}PERSEUSE;
+#pragma pack(pop)
 
 class WavReader : public QObject
 {

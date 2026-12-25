@@ -65,213 +65,122 @@ bool WavReader::open(QIODevice *pDev)
         std::memset(&auxInfo, 0, sizeof(auxInfo));
 		return false;
 	}
-	if(qstrncmp(wavHeader.subchunk2ID, "auxi", 4) == 0)
+	while (qstrncmp(wavHeader.subchunk2ID, "data", 4) != 0)
 	{
-		AUX1INFO oldinfo1;
-		AUX2INFO oldinfo2;
-		AUX3INFO oldinfo3;
-		AUXWINRAD WinradInfo;
-		switch(wavHeader.subchunk2Size)
-		{
-			case (sizeof(AUXINFO)):
-				if(pDevice->read(reinterpret_cast<char *>(&auxInfo), sizeof(auxInfo)) < 0)
-				{
-					qDebug() << "WavReader object: Can't read auxi header!";
-					pDevice->close();
-					isOpened = false;
-                    //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-                    std::memset(&auxInfo, 0, sizeof(auxInfo));
-					return false;
-				}
-				wavFormat = AUXI0;
-			break;
-			case (sizeof(AUX3INFO)):
-				if(pDevice->read(reinterpret_cast<char *>(&oldinfo3), sizeof(oldinfo3)) < 0)
-				{
-					qDebug() << "WavReader object: Can't read auxi3 header!";
-					pDevice->close();
-					isOpened = false;
-                    //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-                    std::memset(&auxInfo, 0, sizeof(auxInfo));
-					return false;
-				}
-				wavFormat = AUXI3;
-				auxInfo.ADFrequency = oldinfo3.ADFrequency;
-				auxInfo.Bandwidth = oldinfo3.Bandwidth;
-				auxInfo.CenterFreq = oldinfo3.CenterFreq;
-				auxInfo.IFFrequency = oldinfo3.IFFrequency;
-				auxInfo.IQOffset = oldinfo3.IQOffset;
-				auxInfo.DBOffset = oldinfo3.DBOffset;
-				auxInfo.Unused3 = oldinfo3.Unused3;
-				auxInfo.Unused4 = oldinfo3.Unused4;
-				auxInfo.Unused5 = oldinfo3.Unused5;
-				auxInfo.Unused6 = 0;
-				break;
-			case (sizeof(AUX2INFO)):
-				if(pDevice->read(reinterpret_cast<char *>(&oldinfo2), sizeof(oldinfo2)) < 0)
-				{
-					qDebug() << "WavReader object: Can't read auxi2 header!";
-					pDevice->close();
-					isOpened = false;
-                    //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-                    std::memset(&auxInfo, 0, sizeof(auxInfo));
-                    return false;
-				}
-				wavFormat = AUXI2;
-				auxInfo.ADFrequency = oldinfo2.ADFrequency;
-				auxInfo.Bandwidth = oldinfo2.Bandwidth;
-				auxInfo.CenterFreq = oldinfo2.CenterFreq;
-				auxInfo.StartTime = oldinfo2.StartTime;
-				auxInfo.StopTime = oldinfo2.StopTime;
-				auxInfo.IFFrequency = 0;
-				auxInfo.IQOffset = 0;
-				auxInfo.DBOffset = 0;
-				auxInfo.Unused3 = 0;
-				auxInfo.Unused4 = 0;
-				auxInfo.Unused5 = 0;
-			break;
-			case (sizeof(AUX1INFO)):
-				if(pDevice->read(reinterpret_cast<char *>(&oldinfo1), sizeof(oldinfo1)) < 0)
-				{
-					qDebug() << "WavReader object: Can't read auxi1 header!";
-					pDevice->close();
-					isOpened = false;
-                    //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-                    std::memset(&auxInfo, 0, sizeof(auxInfo));
-                    return false;
-				}
-				wavFormat = AUXI1;
-				auxInfo.ADFrequency = oldinfo1.ADFrequency;
-				auxInfo.Bandwidth = oldinfo1.Bandwidth;
-				auxInfo.CenterFreq = oldinfo1.CenterFreq;
-				auxInfo.StartTime = oldinfo1.StartTime;
-				auxInfo.StopTime = oldinfo1.StartTime;
-				auxInfo.IFFrequency = 0;
-				auxInfo.IQOffset = 0;
-				auxInfo.DBOffset = 0;
-				auxInfo.Unused3 = 0;
-				auxInfo.Unused4 = 0;
-				auxInfo.Unused5 = 0;
-			break;
-			case (sizeof(AUXWINRAD)):
-				if(pDevice->read(reinterpret_cast<char *>(&WinradInfo), sizeof(WinradInfo)) < 0)
-				{
-					qDebug() << "WavReader object: Can't read WinRad header!";
-					pDevice->close();
-					isOpened = false;
-                    //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-                    std::memset(&auxInfo, 0, sizeof(auxInfo));
-					return false;
-				}
-				wavFormat = WINRAD;
-				auxInfo.CenterFreq = WinradInfo.CenterFreq;
-				auxInfo.ADFrequency = 66666667;
-				auxInfo.Bandwidth = wavHeader.samplesPerSec;
-				auxInfo.StartTime = WinradInfo.StartTime;
-				auxInfo.StopTime = WinradInfo.StopTime;
-				auxInfo.IFFrequency = 0;
-				auxInfo.IQOffset = 0;
-				auxInfo.DBOffset = 0;
-				auxInfo.Unused3 = 0;
-				auxInfo.Unused4 = 0;
-				auxInfo.Unused5 = 0;
-			break;
-			default:
-				qDebug() << "WavReader object: Undefined auxi header!";
-				pDevice->close();
-				isOpened = false;
-                //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-                std::memset(&auxInfo, 0, sizeof(auxInfo));
-            return false;
-			break;
-		}
-		if(pDevice->read(reinterpret_cast<char *>(&wavHeader.subchunk2ID), 8) < 0)
-		{
-			qDebug() << "WavReader object: Can't read data chank in auxi header!";
-			pDevice->close();
-			isOpened = false;
-            //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-            std::memset(&auxInfo, 0, sizeof(auxInfo));
-            return false;
-		}
-		if(qstrncmp(wavHeader.subchunk2ID, "data", 4) != 0)
-		{
-			pDevice->close();
-			isOpened = false;
-            //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-            std::memset(&auxInfo, 0, sizeof(auxInfo));
-            return false;
-		}
-		startPos = pDevice->pos();
-	}
-	else if(qstrncmp(wavHeader.subchunk2ID, "rcvr", 4) == 0)
-	{
-		PERSEUSE perseuseHdr;
-		if(pDevice->read(reinterpret_cast<char *>(&perseuseHdr), sizeof(perseuseHdr)) < 0)
-		{
-			qDebug() << "WavReader object: Can't read perseuse header!";
-			pDevice->close();
-			isOpened = false;
-            //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-            std::memset(&auxInfo, 0, sizeof(auxInfo));
-            return false;
-		}
-		wavFormat = PERCEUSE;
-		auxInfo.ADFrequency = 80000000;
-		switch(perseuseHdr.samplingRateIdx)
-		{
-			case 0:
-				auxInfo.Bandwidth = 125000;
-				break;
-			case 1:
-				auxInfo.Bandwidth = 250000;
-				break;
-			case 2:
-				auxInfo.Bandwidth = 500000;
-				break;
-			case 3:
-				auxInfo.Bandwidth = 1000000;
-				break;
-			case 4:
-				auxInfo.Bandwidth = 2000000;
-				break;
-			default:
-				auxInfo.Bandwidth = 125000;
-				break;
-		}
-		auxInfo.CenterFreq = perseuseHdr.nCenterFrequencyHz;
+		qint64 chunkStart = pDevice->pos();
+		qint64 chunkSize = wavHeader.subchunk2Size;
+		qint64 paddedSize = chunkSize + (chunkSize & 1);
 
-		auxInfo.StopTime = auxInfo.StartTime;
-		auxInfo.IFFrequency = 0;
-		auxInfo.IQOffset = 0;
-		auxInfo.DBOffset = 0;
-		auxInfo.Unused3 = 0;
-		auxInfo.Unused4 = 0;
-		auxInfo.Unused5 = 0;
+		if (qstrncmp(wavHeader.subchunk2ID, "auxi", 4) == 0)
+		{
+			AUX1INFO oldinfo1;
+			AUX2INFO oldinfo2;
+			AUX3INFO oldinfo3;
+			AUXWINRAD WinradInfo;
+			switch (wavHeader.subchunk2Size)
+			{
+				case (sizeof(AUXINFO)):
+					if (pDevice->read(reinterpret_cast<char *>(&auxInfo), sizeof(auxInfo)) != sizeof(auxInfo))
+					{
+						pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
+					}
+					wavFormat = AUXI0;
+					break;
+				case (sizeof(AUX3INFO)):
+					if (pDevice->read(reinterpret_cast<char *>(&oldinfo3), sizeof(oldinfo3)) != sizeof(oldinfo3))
+					{
+						pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
+					}
+					wavFormat = AUXI3;
+					auxInfo.ADFrequency = oldinfo3.ADFrequency;
+					auxInfo.Bandwidth = oldinfo3.Bandwidth;
+					auxInfo.CenterFreq = oldinfo3.CenterFreq;
+					auxInfo.IFFrequency = oldinfo3.IFFrequency;
+					auxInfo.IQOffset = oldinfo3.IQOffset;
+					auxInfo.DBOffset = oldinfo3.DBOffset;
+					auxInfo.Unused3 = oldinfo3.Unused3;
+					auxInfo.Unused4 = oldinfo3.Unused4;
+					auxInfo.Unused5 = oldinfo3.Unused5;
+					auxInfo.Unused6 = 0;
+					break;
+				case (sizeof(AUX2INFO)):
+					if (pDevice->read(reinterpret_cast<char *>(&oldinfo2), sizeof(oldinfo2)) != sizeof(oldinfo2))
+					{
+						pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
+					}
+					wavFormat = AUXI2;
+					auxInfo.ADFrequency = oldinfo2.ADFrequency;
+					auxInfo.Bandwidth = oldinfo2.Bandwidth;
+					auxInfo.CenterFreq = oldinfo2.CenterFreq;
+					auxInfo.StartTime = oldinfo2.StartTime;
+					auxInfo.StopTime = oldinfo2.StopTime;
+					break;
+				case (sizeof(AUX1INFO)):
+					if (pDevice->read(reinterpret_cast<char *>(&oldinfo1), sizeof(oldinfo1)) != sizeof(oldinfo1))
+					{
+						pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
+					}
+					wavFormat = AUXI1;
+					auxInfo.ADFrequency = oldinfo1.ADFrequency;
+					auxInfo.Bandwidth = oldinfo1.Bandwidth;
+					auxInfo.CenterFreq = oldinfo1.CenterFreq;
+					auxInfo.StartTime = oldinfo1.StartTime;
+					auxInfo.StopTime = oldinfo1.StartTime;
+					break;
+				case (sizeof(AUXWINRAD)):
+					if (pDevice->read(reinterpret_cast<char *>(&WinradInfo), sizeof(WinradInfo)) != sizeof(WinradInfo))
+					{
+						pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
+					}
+					wavFormat = WINRAD;
+					auxInfo.CenterFreq = WinradInfo.CenterFreq;
+					auxInfo.ADFrequency = 66666667;
+					auxInfo.Bandwidth = wavHeader.samplesPerSec;
+					auxInfo.StartTime = WinradInfo.StartTime;
+					auxInfo.StopTime = WinradInfo.StopTime;
+					break;
+				default:
+				{
+					qint64 toRead = qMin<qint64>(chunkSize, sizeof(AUXINFO));
+					if (toRead > 0)
+						pDevice->read(reinterpret_cast<char *>(&auxInfo), toRead);
+					wavFormat = AUXI0;
+					break;
+				}
+			}
+		}
+		else if (qstrncmp(wavHeader.subchunk2ID, "rcvr", 4) == 0)
+		{
+			PERSEUSE perseuseHdr;
+			if (pDevice->read(reinterpret_cast<char *>(&perseuseHdr), sizeof(perseuseHdr)) != sizeof(perseuseHdr))
+			{
+				pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
+			}
+			wavFormat = PERCEUSE;
+			auxInfo.ADFrequency = 80000000;
+			switch (perseuseHdr.samplingRateIdx)
+			{
+				case 0: auxInfo.Bandwidth = 125000; break;
+				case 1: auxInfo.Bandwidth = 250000; break;
+				case 2: auxInfo.Bandwidth = 500000; break;
+				case 3: auxInfo.Bandwidth = 1000000; break;
+				case 4: auxInfo.Bandwidth = 2000000; break;
+				default: auxInfo.Bandwidth = 125000; break;
+			}
+			auxInfo.CenterFreq = perseuseHdr.nCenterFrequencyHz;
+			auxInfo.StopTime = auxInfo.StartTime;
+		}
 
-		if(pDevice->read(reinterpret_cast<char *>(&wavHeader.subchunk2ID), 8) < 0)
+		if (!pDevice->seek(chunkStart + paddedSize))
 		{
-			qDebug() << "WavReader object: Can't read data chank in perseuse data header!";
-			pDevice->close();
-            //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-            std::memset(&auxInfo, 0, sizeof(auxInfo));
-            return false;
+			pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
 		}
-		if(qstrncmp(wavHeader.subchunk2ID, "data", 4) != 0)
+		if (pDevice->read(reinterpret_cast<char *>(&wavHeader.subchunk2ID), 8) != 8)
 		{
-			qDebug() << "WavReader object: Can't find data chank in perseuse data header!";
-			pDevice->close();
-			isOpened = false;
-            //qMemSet(&auxInfo, 0, sizeof(auxInfo));
-            std::memset(&auxInfo, 0, sizeof(auxInfo));
-            return false;
+			pDevice->close(); isOpened = false; std::memset(&auxInfo, 0, sizeof(auxInfo)); return false;
 		}
-		startPos = pDevice->pos();
 	}
-	else if(qstrncmp(wavHeader.subchunk2ID, "data", 4) == 0)
-		startPos = pDevice->pos();
-	else
-		return false;
+	startPos = pDevice->pos();
 
 	isOpened = true;
 	return true;
@@ -346,17 +255,28 @@ bool WavReader::readBuf(void *pInL, void *pInR, quint32 FrameCount)
 			}
 			else if(wavHeader.bitsPerSample == 32)
 			{
-				sampL.bytes.b0 = Buf.data()[i];
-				sampL.bytes.b1 = Buf.data()[i+1];
-				sampL.bytes.b2 = Buf.data()[i+2];
-				sampL.bytes.b3 = Buf.data()[i+3];
-				*pL++ = (float)(sampL.all/2147483647.0);
+				if(wavHeader.audioFormat == 3)
+				{
+					float fL = 0.0f, fR = 0.0f;
+					std::memcpy(&fL, Buf.data() + i, sizeof(float));
+					std::memcpy(&fR, Buf.data() + i + 4, sizeof(float));
+					*pL++ = fL;
+					*pR++ = fR;
+				}
+				else
+				{
+					sampL.bytes.b0 = Buf.data()[i];
+					sampL.bytes.b1 = Buf.data()[i+1];
+					sampL.bytes.b2 = Buf.data()[i+2];
+					sampL.bytes.b3 = Buf.data()[i+3];
+					*pL++ = (float)(sampL.all/2147483647.0);
 
-				sampR.bytes.b0 = Buf.data()[i+4];
-				sampR.bytes.b1 = Buf.data()[i+5];
-				sampR.bytes.b2 = Buf.data()[i+6];
-				sampR.bytes.b3 = Buf.data()[i+7];
-				*pR++ = (float)(sampR.all/2147483647.0);
+					sampR.bytes.b0 = Buf.data()[i+4];
+					sampR.bytes.b1 = Buf.data()[i+5];
+					sampR.bytes.b2 = Buf.data()[i+6];
+					sampR.bytes.b3 = Buf.data()[i+7];
+					*pR++ = (float)(sampR.all/2147483647.0);
+				}
 			}
 		}
 	}
@@ -394,17 +314,28 @@ bool WavReader::readBuf(void *pInL, void *pInR, quint32 FrameCount)
 			}
 			else if(wavHeader.bitsPerSample == 32)
 			{
-				sampL.bytes.b0 = Buf.data()[i];
-				sampL.bytes.b1 = Buf.data()[i+1];
-				sampL.bytes.b2 = Buf.data()[i+2];
-				sampL.bytes.b3 = Buf.data()[i+3];
-				*pL++ = (float)(sampL.all/2147483647.0);
+				if(wavHeader.audioFormat == 3)
+				{
+					float fL = 0.0f, fR = 0.0f;
+					std::memcpy(&fL, Buf.data() + i, sizeof(float));
+					std::memcpy(&fR, Buf.data() + i + 4, sizeof(float));
+					*pL++ = fL;
+					*pR++ = fR;
+				}
+				else
+				{
+					sampL.bytes.b0 = Buf.data()[i];
+					sampL.bytes.b1 = Buf.data()[i+1];
+					sampL.bytes.b2 = Buf.data()[i+2];
+					sampL.bytes.b3 = Buf.data()[i+3];
+					*pL++ = (float)(sampL.all/2147483647.0);
 
-				sampR.bytes.b0 = Buf.data()[i+4];
-				sampR.bytes.b1 = Buf.data()[i+5];
-				sampR.bytes.b2 = Buf.data()[i+6];
-				sampR.bytes.b3 = Buf.data()[i+7];
-				*pR++ = (float)(sampR.all/2147483647.0);
+					sampR.bytes.b0 = Buf.data()[i+4];
+					sampR.bytes.b1 = Buf.data()[i+5];
+					sampR.bytes.b2 = Buf.data()[i+6];
+					sampR.bytes.b3 = Buf.data()[i+7];
+					*pR++ = (float)(sampR.all/2147483647.0);
+				}
 			}
 		}
 
