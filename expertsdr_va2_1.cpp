@@ -943,6 +943,7 @@ ExpertSDR_vA2_1::ExpertSDR_vA2_1(QWidget *parent) :
     Splitter = new QSplitter(ui->WdgMainGraph);
     pBandBut = new QButtonGroup;
     pFiltBut = new QButtonGroup;
+    setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
     pEqBut = new QButtonGroup;
     pMenuPreamp = new QMenu;
     pAgPreamp = new QActionGroup(this);
@@ -1599,6 +1600,8 @@ void ExpertSDR_vA2_1::closeEvent(QCloseEvent *event)
 #ifdef Q_OS_WIN
     pPanel->onClose();
 #endif
+    event->accept();
+    qApp->quit();
 }
 
 void ExpertSDR_vA2_1::resizeEvent(QResizeEvent *event)
