@@ -51,6 +51,7 @@ fileList::fileList(QWidget *parent) : QWidget(parent)
 	connect(ui.pbStop, SIGNAL(clicked()), this, SLOT(onStop()));
 	connect(ui.pbBack, SIGNAL(clicked()), this, SLOT(onBack()));
 	connect(ui.pbLoop, SIGNAL(clicked(bool)), this, SLOT(onLoop(bool)));
+	connect(ui.slIqTrack, SIGNAL(sliderMoved(int)), this, SLOT(onSeek(int)));
 
 	ui.pbPause->setEnabled(false);
 }
@@ -317,6 +318,29 @@ void fileList::onStop()
 	}
 	ui.pbPause->setEnabled(false);
 	ui.slIqTrack->setValue(0);
+}
+
+void fileList::onBack()
+{
+	if(isPlayed && pIqReader->isOpen())
+	{
+		int curSec = QTime(0, 0, 0).secsTo(pIqReader->currentTime());
+		int targetSec = qMax(0, curSec - 10);
+		pIqReader->setPos((quint64)targetSec * pIqReader->sampleRate());
+		QTime cur = pIqReader->currentTime();
+		ui.teIqTime->setTime(cur);
+		ui.slIqTrack->setValue(QTime(0, 0, 0).secsTo(cur));
+	}
+}
+
+void fileList::onSeek(int sec)
+{
+	if(isPlayed && pIqReader->isOpen() && sec >= 0)
+	{
+		pIqReader->setPos((quint64)sec * pIqReader->sampleRate());
+		QTime cur = pIqReader->currentTime();
+		ui.teIqTime->setTime(cur);
+	}
 }
 
 void fileList::onLoop(bool status)

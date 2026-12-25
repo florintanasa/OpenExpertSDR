@@ -454,7 +454,7 @@ QTime WavReader::currentTime()
 
 bool WavReader::setPos(quint64 position)
 {
-	quint64 p = position * wavHeader.channels * (wavHeader.bitsPerSample/8);
+	quint64 p = startPos + position * wavHeader.channels * (wavHeader.bitsPerSample/8);
 	return (pDevice->seek(p));
 }
 

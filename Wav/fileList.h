@@ -91,6 +91,8 @@ public slots:
 		void onPlay();
 		void onPause();
 		void onStop();
+		void onBack();
+		void onSeek(int sec);
 		void onLoop(bool status);
 		void onStart(bool status);
 
