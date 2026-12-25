@@ -47,10 +47,12 @@ int main(int argc, char *argv[])
         }
 
     QTranslator translator(0);
-        if(translator.load( QString("ExpertSDR_ru"), "." ))
+    if (QLocale::system().language() == QLocale::Russian) {
+        if (translator.load(QString("ExpertSDR_ru"), "."))
             a.installTranslator(&translator);
         else
             qWarning() << "qApp: set translation file - file is not exist!";
+    }
 
 
     QPixmap pixmap(":images/splash.png");
